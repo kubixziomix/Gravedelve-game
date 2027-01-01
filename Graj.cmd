@@ -18,7 +18,7 @@ if not defined UE (
     pause
     exit /b 1
 )
-echo Uruchamiam gre. Pierwszy start moze potrwac kilkanascie minut.
+echo Uruchamiam gre. Pierwszy start moze potrwac kilka minut.
 start "" "%UE%" "%~dp0DziesiecinaII.uproject" -immersive -NoScreenMessages -DKPlay -DKExtraHigh
 exit /b 0
 :szukaj
