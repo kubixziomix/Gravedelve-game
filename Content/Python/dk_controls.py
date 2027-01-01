@@ -59,6 +59,8 @@ class Controls:
                     if stock[target] is not None:
                         self.sel=target
                         break
+            if 'R' in keys and s.gift(HAGGLE):
+                self.say(s.haggle());self.sel=self.first_offer();stock=s.stock();self.sound('Page',.24)
             if 'E' in keys and stock[self.sel] is not None:self.say(s.buy(self.sel))
         elif s.items:
             self.sel=(self.sel+6*dy+dx)%len(s.items)

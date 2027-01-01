@@ -76,6 +76,7 @@ class Systems:
         for n in range(68):self.hide('line'+str(n))
         self.p.character_movement.stop_movement_immediately()
         self.p.character_movement.set_movement_mode(u.MovementMode.MOVE_FALLING)
+        self.reset_boons()
         self.soil.restore();self.shaft();self.crypt();self.worldlevel()
         self.equip(state.tool,False)
         move(self.p,(0,0,110));self.pc.set_control_rotation(R(yaw=0))
@@ -178,7 +179,7 @@ class Systems:
         if self.savein<=0 and self.progress<.72:self.record();self.savein=5
         if self.pressed&{'LeftShift','RightShift'}:self.sprint_lock=not self.sprint_lock
         self.sprint=self.sprint_lock if s.sprint_toggle else bool(self.held&{'LeftShift','RightShift'})
-        speed=round(s.speed*(1.68 if self.sprint else 1)*s.boostmult(2))
+        speed=round(s.speed*(1.68 if self.sprint else 1)*s.boostmult(2)*s.slowdown)
         if self.last_speed!=speed:
             self.p.character_movement.max_walk_speed=speed;self.last_speed=speed
         if self.camera:

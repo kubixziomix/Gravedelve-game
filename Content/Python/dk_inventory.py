@@ -1,6 +1,7 @@
 """Inventory and merchant UI. Keep the item selection independent from pointer hover."""
 from dk_core import *
 TXT='f5ebd7';DIM='c0b9a9';MINT='8bf5c4'
+def can_haggle(g):return g.tab==0 and g.s.gift(HAGGLE)>0
 class InventoryView:
     def coords(self):
         if not hasattr(self,'k'):return
@@ -33,7 +34,7 @@ class InventoryView:
         if note:T(x+44+self.wide(title,17),y+26,note,12.5,DIM)
         T(x+w-22,y+25,'×',21,DIM,.5);self.hit(x+w-38,y+9,32,32,'close',0)
         if purse:
-            a=kg(s.load)+' / '+kg(s.cap)+' kg';b=num(s.gold)
+            a=kg(s.load)+' / '+kg(s.limit)+' kg';b=num(s.gold)
             r=x+w-50;T(r,y+25,a,14,'ff8272' if s.load>s.cap else TXT,1);r-=self.wide(a,14)+27;self.image(r,y+13,23,'Bag')
             r-=14;T(r,y+25,b,14,'ffd188',1);self.image(r-self.wide(b,14)-27,y+13,23,'Coin')
         self.box(x+18,y+47,w-36,1,self.edge,.55)
@@ -88,7 +89,7 @@ class InventoryView:
         elif hot:
             self.outline(x,y,n,n,self.gold)
     def shop(self):
-        g=self.g;s=g.s;T=self.text;x,y,w,h=433,212,574,314
+        g=self.g;s=g.s;T=self.text;x,y,w,h=433,212,574,356 if can_haggle(g) else 314
         self.frame(x,y,w,h);self.head(x,y,w,'K U P I E C','Poziom '+str(s.level));self.tabs(x+20,y+56,200,('Kup','Sprzedaj'))
         gx=x+20;gy=y+99;dx=x+342;dw=212
         self.box(dx-11,y+62,1,h-80,self.edge,.45)
@@ -97,9 +98,11 @@ class InventoryView:
             start=self.gear_grid(gx,gy,46,50.8);self.pager(gx+150,y+275,start)
             it=s.items[g.sel];self.goods(dx,y+72,dw,it,'  •  '+kg(GW[it[1]])+' kg')
             if g.sel in s.equipped:
-                self.button(dx,y+h-50,dw,'Zdejmij  •  wart '+num(resale(it)),'E',True,33)
-            else:self.button(dx,y+h-50,dw,'Sprzedaj  •  '+num(resale(it))+' złota','V',True,33)
+                self.button(dx,y+h-50,dw,'Zdejmij  •  wart '+num(s.resale(it)),'E',True,33)
+            else:self.button(dx,y+h-50,dw,'Sprzedaj  •  '+num(s.resale(it))+' złota','V',True,33)
             return
+        if s.gift(HAGGLE):
+            n=s.haggle_left();self.button(gx,y+h-44,300,f'R    Wymień ofertę   •   zostało {n}' if n else 'Nowa wymiana na następnym poziomie','R')
         stock=s.stock()
         for j,it in enumerate(stock):
             xx=gx+j%4*78;yy=gy+j//4*102
@@ -107,10 +110,10 @@ class InventoryView:
                 self.box(xx,yy,66,66,'393037');self.box(xx+1,yy+1,64,64,'14151d')
                 T(xx+33,yy+80,'Kupiono',13,'9c9587',.5);continue
             self.cell(xx,yy,66,gear_icon(it),it[1],j==g.sel)
-            T(xx+33,yy+80,num(cost(it)),14,'f4c985' if s.gold>=cost(it) else 'c98578',.5);self.hit(xx,yy,66,90,'slot',j)
+            T(xx+33,yy+80,num(s.price(it)),14,'f4c985' if s.gold>=s.price(it) else 'c98578',.5);self.hit(xx,yy,66,90,'slot',j)
         it=stock[g.sel]
         if it is None:
             if not any(stock):
                 T(dx+dw/2,y+140,'Wyprzedano',17,self.gold,.5);T(dx+dw/2,y+166,f'Nowa dostawa: poziom {s.level+1}',13,DIM,.5)
             return
-        self.goods(dx,y+72,dw,it);self.button(dx,y+h-50,dw,'Kup  •  '+num(cost(it))+' złota','E',True,33)
+        self.goods(dx,y+72,dw,it);self.button(dx,y+h-50,dw,'Kup  •  '+num(s.price(it))+' złota','E',True,33)

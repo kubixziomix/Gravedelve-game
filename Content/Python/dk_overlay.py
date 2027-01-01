@@ -154,8 +154,11 @@ class Overlay:
             self.cell(x,y,58,key,-1,active,ghost=lock)
             B(x+1,y+1,17,18,'100d0b',.9)
             T(x+9,y+10,'R' if j==6 else str(j+1),14,GOLD if active else DIM,.5)
-        I(38,737,34,'Bag');T(83,754,kg(s.load)+' / '+kg(s.cap)+' kg',17,TXT)
+        I(38,737,34,'Bag');T(83,754,kg(s.load)+' / '+kg(s.limit)+' kg',17,'ffb066' if s.load>s.cap else TXT)
         if g.sprint:I(40,702,29,'Stat1');T(80,716,'Sprint',16,COLORS[1])
+        row=702-36*bool(g.sprint)
+        if g.rush and s.gifts[RUSH]:I(40,row,29,'Gift14');T(80,row+14,f'Rozpęd   +{round((g.pace(2)-1)*100)}%',16,GOLD);row-=36
+        if s.courier>0:I(40,row,29,'Gift9');T(80,row+14,f'Kurier   {int(s.courier)//60}:{int(s.courier)%60:02}',15,DIM)
         if g.zone==2:
             I(690,665,32,'Flask');T(724,682,s.flasks,18)
         if s.remaining>0:

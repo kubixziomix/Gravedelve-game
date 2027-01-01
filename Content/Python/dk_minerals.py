@@ -52,9 +52,9 @@ class Minerals:
         self.active.pop(k)
         self.nodes.pop(obj,None)
         self.pool.append(k)
-    def mine(self,k):
+    def mine(self,k,pulled=False):
         uid,kind,*_=self.active[k]
-        count=self.g.s.extract(uid,kind)
+        count=self.g.s.extract(uid,kind,pulled)
         if not count:return 0
         self.field.taken.add(uid)
         self.exposed.pop(uid)
@@ -88,6 +88,7 @@ class Minerals:
             ignore=[g.p,g.tool,*self.nodes]
             for k,(uid,kind,xyz,size,_) in self.active.items():
                 # When a seam has been dug free, rest it on the new floor.
+                if k in g.pulling:continue
                 obj=g.objects[k]
                 point=V(*xyz)
                 hit=u.SystemLibrary.line_trace_single(g.w,point,point-V(0,0,10000),u.TraceTypeQuery.ECC_VISIBILITY,True,ignore,u.DrawDebugTrace.NONE)

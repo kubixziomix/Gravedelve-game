@@ -387,7 +387,7 @@ class Soil:
         if replay:
             key=tuple(pt)
         else:
-            radius,depth=self.g.s.dig_size(k!=0)
+            radius,depth=self.g.dig_shape(k!=0)
             if radius<1:return False
             cuts=self.g.s.cuts
             pattern=(self.g.s.land_seed+len(cuts)*5+(len(cuts)//8)*2)%8

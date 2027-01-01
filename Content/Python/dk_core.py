@@ -1,8 +1,9 @@
 """Gravedelve • reguły dziedziczenia, ekwipunku i wydobycia."""
 import random, math, json, os
 from pathlib import Path
+from dk_gifts import *
 NAMES=['Siano','Drewno','Ziemia','Węgiel','Miedź','Srebro','Złoto','Diament','Szmaragd','Szafir','Kamień']
-PRICE=[3,29,8,66,167,480,1480,6950,17400,250000,16]
+PRICE=[3,26,6,150,380,1050,3000,11000,32000,120000,11]
 # One unit = 10 g. Saved bags store quantities, never weights.
 WT=[3,11,4,10,15,20,26,45,65,110,7]
 GW=[20,40,60,80,110,140,180,240]
@@ -35,11 +36,16 @@ def xp_gain(resource,tool):
 TOOLS=['Dłonie','Łopata','Kilof','Siekiera','Grabie','Miecz']
 SHOP=[60,175,510,1750,8200,25400,98000,360000]
 FEE=[31,121,420,1550,4450,14000,39600,108000]
-GOAL=1000000
+# Złoto potrzebne do przejścia dalej, osobno dla każdego etapu.
+GOALS=(1000000,5000000,15000000,45000000,120000000)
+def goal(stage):return GOALS[stage-1] if stage<=len(GOALS) else int(round(GOALS[-1]*2.6**(stage-len(GOALS)),-7))
+CHEST=1300;KING=26000
 def num(n):return f'{int(n):,}'.replace(',',' ')
 def perkstat(i):return 20 if i==9 else i
 def ilvl(g):return g[4] if len(g)>4 else 1
 def cost(g):return round(SHOP[g[1]]*(1+.032*(ilvl(g)-1)))
+def boon_name(k):return gift_name(k-GIFT) if k>=GIFT else PERKS[k]
+def boon_icon(k):return f'Gift{k-GIFT}' if k>=GIFT else f'Stat{perkstat(k)}'
 def perks_txt(id):return f'Moc i czas premii +{BON[id]}%' if id==9 else f'{STATS[id]} +{BON[id]}%'
 # Headline stat, secondary focus and tradeoffs are rolled once from the item seed.
 VARIANTS=[('Żniwiarza','Siewcy','Tragarza'),('Czuwania','Bastionu','Taboru'),
@@ -99,13 +105,15 @@ def make_item(slot,rank,lv=0,seed=None,level=1):
     return [slot,rank,lv,random.randrange(10**8) if seed is None else seed,max(1,level)]
 def gear_name(g):return SLOTS[g[0]]+' '+VARIANTS[g[0]][variant(g)]+((' +'+str(g[2])) if g[2] else '')
 def resale(g):return round(cost(g)*.27+g[2]*FEE[g[1]]*.1)
-class State:
+class State(Gifts):
     def __init__(self,file=None):
         self.file=file;self.balance=2
         self.gold=0; self.level=1; self.stage=1; self.xp=0;self.hp=100;self.flasks=0
         self.kills=0;self.boss=False;self.runs=1;self.depth=1;self.best=1
         self.vault=[0]*11; self.bag=[0]*11;self.tools=[0]*6;self.tool=0
         self.perks=[];self.carryover=[];self.pending=[]
+        # Stopnie premii specjalnych, zaległe wybory i zużycie premii jednorazowych.
+        self.gifts=[0]*len(GIFTS);self.owed=0;self.haggled=0;self.rescued=False;self.courier=0.
         self.items=[];self.equipped=[-1]*13
         self.seed=random.randrange(999999)
         # One seed per landscape, independent of forging, shop rolls and loot.
@@ -134,11 +142,15 @@ class State:
                 self.xp=round(self.xp*self.needed/(55+15*self.level))
                 self.balance=2
             self.items=[g if len(g)>4 else g+[1] for g in self.items]
+            # Postać sprzed premii specjalnych wybiera je za zdobyte już poziomy.
+            if 'gifts' not in data:self.owed=self.level//3
+            self.gifts=(self.gifts+[0]*len(GIFTS))[:len(GIFTS)]
             self.last_gain=0
             self.refresh()
         # Older saves had no fixed shelves. Keep their most recent visible offers.
         if self.shop_level!=self.level or len(self.shop_offers)!=8:
             self.restock(legacy=bool(data) and 'shop_offers' not in data)
+        if self.owed and not self.pending:self.settle()
     def save(self):
         if not self.file:return
         self.file.parent.mkdir(parents=True,exist_ok=True)
@@ -164,12 +176,12 @@ class State:
         self.attack=round((18+4*self.tools[5])*self.factor(4)) if self.tools[5] else 0
         self.crit=min(.78,.05+self.stats[10]/100)
         self.guard=self.stats[8]/(115+max(0,self.stats[8]))
-        self.income=self.factor(5)*(1+.082*(self.level-1))*1.78**(self.stage-1)
-        self.danger=(1+.038*(self.level-1)+.019*self.power)*1.32**(self.stage-1)
+        self.income=self.factor(5)*(1+.082*(self.level-1))*(1.4*1.55**(self.stage-2) if self.stage>1 else 1)
+        self.danger=(1+.045*(self.level-1))*1.32**(self.stage-1)
     def tick_time(self,dt):
         self.elapsed+=dt
         self.day=(self.day+dt/30)%24
-        self.nextboost-=dt
+        self.nextboost-=dt;self.courier=max(0.,self.courier-dt)
         if self.remaining>0:
             self.remaining=max(0,self.remaining-dt)
             if self.remaining==0:self.boost=-1
@@ -205,17 +217,23 @@ class State:
         self.last_gain=n;self.xp+=n
         if not self.pending and self.xp>=self.needed:
             self.xp-=self.needed;self.level+=1;self.best=max(self.best,self.level)
-            self.restock()
-            self.pending=random.sample(range(len(PERKS)),3)
+            self.haggled=0;self.restock()
+            self.pending=(self.offer_gifts() if self.level%3==0 else []) or random.sample(range(len(PERKS)),3)
             self.refresh()
+    def settle(self):
+        """Kolejny zaległy wybór premii specjalnej."""
+        self.pending=self.offer_gifts();self.owed=self.owed-1 if self.pending else 0
     def pick(self,i):
         if not self.pending:return
-        k=self.pending[i]; self.pending=[]; self.perks.append(k)
+        k=self.pending[i]; self.pending=[]
+        if k>=GIFT:self.gifts[k-GIFT]+=1
+        else:self.perks.append(k)
         self.refresh();self.hp=min(self.maxhp,self.hp+round(.21*self.maxhp))
+        if self.owed:self.settle()
         self.advance(0);self.save()
-        return PERKS[k]
+        return gift_name(k-GIFT,self.gifts[k-GIFT]) if k>=GIFT else PERKS[k]
     def add(self,i,n):
-        take=min(max(0,(self.cap-self.load)//WT[i]),n)
+        take=min(max(0,(self.limit-self.load)//WT[i]),n)
         self.bag[i]+=take
         return take
     def loot(self,minimum=2,source='chest'):
@@ -231,11 +249,12 @@ class State:
             if self.equipped[slot]<0:
                 self.equipped[slot]=len(self.items)-1;break
         self.refresh()
-    def extract(self,uid,k):
-        if not (3<=k<=9 and self.tool==2 and self.tools[2]) or uid in self.mined:return 0
+    def extract(self,uid,k,pulled=False):
+        # Magnes zbiera rudę z dowolnym narzędziem w ręku, ale kilof trzeba mieć.
+        if not (3<=k<=9 and (self.tool==2 or pulled) and self.tools[2]) or uid in self.mined:return 0
         # Luck may yield a second piece of the exposed mineral, never another kind.
         rich=random.Random(str(self.land_seed)+'#'+uid).random()<min(.35,max(0,self.stats[6])*.004)
-        count=self.add(k,1+int(rich))
+        count=self.add(k,1+int(rich)+int(random.random()<self.abyss()-1))
         if not count:return 0
         self.mined.append(uid)
         if k==9:self.found_gem=True
@@ -248,48 +267,60 @@ class State:
         pace={0:1.16 if not self.tool else .98,1:1.82,2:.89,10:1.11}[k]
         mod={0:14,1:13,2:11,10:12}[k]
         mul=self.factor(mod)*(1+.068*max(0,self.tools[self.tool]-1))
-        if k in (2,10):mul*=self.boostmult(0)
-        return max(.19 if k==0 else .13,pace*(1+.004*self.power+.008*(self.level-1)+.04*(self.stage-1))/(mul*self.factor(0)))
-    def harvest(self,k):
+        if k in (2,10):mul*=self.boostmult(0)*self.abyss()
+        return max(.19 if k==0 else .13,pace*(1+.008*(self.level-1)+.04*(self.stage-1))/(mul*self.factor(0)))
+    def harvest(self,k,times=1,free=False):
+        """Jeden zbiór. times mnoży urobek, free pomija narzędzie w ręku (Domino)."""
         need={0:(0,4),1:(3,),2:(1,),10:(2,)}[k]
-        if self.tool not in need or (self.tool and not self.tools[self.tool]):return 0,'Brak narzędzia'
-        if self.load+WT[k]>self.cap:return 0,'Brak miejsca'
+        if not free and (self.tool not in need or (self.tool and not self.tools[self.tool])):return 0,'Brak narzędzia'
+        if self.load+WT[k]>self.limit:return 0,'Brak miejsca'
         mult=self.factor({0:17,1:16,2:15,10:15}[k])
         count={0:1 if not self.tool else 2,1:7,2:4,10:3}[k]
-        amount=max(1,int(count*mult*self.factor(7)*(1+.016*(self.level-1))+random.random()))
+        bulk=times*(self.abyss() if k in (2,10) else .5 if k==0 and self.gifts[NEEDLE] else 1)
+        amount=max(1,int(count*mult*self.factor(7)*(1+.016*(self.level-1))*bulk+random.random()))
         got=self.add(k,amount)
         msg=f'+{got}  {NAMES[k]}'
         if k==0 and random.random()<min(2.5,self.factor(6))/5000:msg+='   •   '+self.loot(5,'hay')
+        elif k==0 and self.gifts[NEEDLE] and random.randrange(self.gift(NEEDLE))==0:msg+='   •   '+self.loot(2,'hay')
         if k==10:
             self.dug+=1
             if random.randrange(100000)==0:msg+='   •   '+self.loot(7,'myth')
             elif random.random()<min(2.5,self.factor(6))/110:msg+='   •   '+self.loot(2,'stone')
-        self.harvests+=1;self.advance(xp_gain(k,self.tool))
+            if random.random()<self.gift(HEART)/100:
+                ore=random.choices(range(3,10),HEARTS)[0]
+                if self.add(ore,1):
+                    msg+='   •   Serce skały: '+NAMES[ore]
+                    if ore==9:self.found_gem=True
+        self.harvests+=1;self.advance(round(xp_gain(k,self.tool)*(1+.3*(times-1))))
         # The gameplay timer flushes bulk collection outside the impact frame.
         return got,msg
+    def bag_value(self,which=None):
+        """Cena plecaka albo jednego surowca z plecaka, z Chciwością."""
+        arr=self.bag if which is None else [n if i==which else 0 for i,n in enumerate(self.bag)]
+        return round(self.bill(arr)*self.greed())
     def deposit(self,mode,which=0):
-        if mode==0:
-            money=self.bill(self.bag)
-            if not any(self.bag):return 'Plecak jest pusty'
-            self.bag=[0]*11
-        elif mode==1:
-            if not any(self.bag):return 'Plecak jest pusty'
+        """0 plecak, 1 do skarbca, 2 skarbiec, 3 jeden surowiec z plecaka, 4 jeden ze skarbca."""
+        if mode<2 and not any(self.bag):return 'Plecak jest pusty'
+        if mode==1:
             self.vault=[a+b for a,b in zip(self.vault,self.bag)]; self.bag=[0]*11
             self.save();return 'Przeniesiono do skarbca'
-        elif mode==2:
-            money=self.bill(self.vault)
-            if not money:return 'Skarbiec jest pusty'
-            self.vault=[0]*11
-        else:
-            arr=self.bag if mode==3 else self.vault
-            if arr[which]<=0:return 'Nie masz tego surowca'
-            money=arr[which]*self.worth(which);arr[which]=0
+        if mode==2 and not any(self.vault):return 'Skarbiec jest pusty'
+        arr=self.bag if mode in (0,3) else self.vault
+        if mode>2 and arr[which]<=0:return 'Nie masz tego surowca'
+        rate=self.greed() if mode in (0,3) else 1.
+        sold=[n if mode<3 or i==which else 0 for i,n in enumerate(arr)]
+        for i,n in enumerate(sold):arr[i]-=n
+        turned=self.transmute(sold);money=round(self.bill(sold)*rate)
+        lucky=random.random()<self.gift(PENNY)/100
+        if lucky:money*=3
         self.sold+=money;self.gold+=money;self.save()
-        return '+'+num(money)+' złota'
+        return '+'+num(money)+' złota'+('   •   Ostatni grosz ×3' if lucky else '')+(f'   •   Alchemik: {turned} × Złoto' if turned else '')
     def offer(self,i,r):return make_item(i,r,0,self.seed+i*100+r,self.level)
     def restock(self,legacy=False):
         # The forge and the equipment screen must never reroll existing shelves.
         seed=self.seed+691*self.market if legacy else f'shop/{self.land_seed}/{self.runs}/{self.level}'
+        # Targowanie daje kolejne oferty, pierwsza zostaje taka jak zawsze.
+        if self.haggled and not legacy:seed+=f'/{self.haggled}'
         rng=random.Random(seed)
         gear=list(range(8));rng.shuffle(gear)
         kinds=[8,10,9,11,12]+gear[:3]
@@ -309,10 +340,12 @@ class State:
     def stock(self):
         if self.shop_level!=self.level:self.restock()
         return self.shop_offers.copy()
+    def price(self,g):return round(cost(g)*1.9**(self.stage-1))
+    def resale(self,g):return round(resale(g)*1.5**(self.stage-1))
     def buy(self,n):
         stock=self.stock()
         if not 0<=n<len(stock) or stock[n] is None:return 'Brak oferty'
-        g=stock[n];fee=cost(g)
+        g=stock[n];fee=self.price(g)
         if self.gold<fee:return 'Za mało złota'
         self.shop_offers[n]=None
         self.gold-=fee;self.give(g);self.market+=1;self.save()
@@ -361,26 +394,32 @@ class State:
     def sell_item(self,j):
         if j in self.equipped:return 'Najpierw zdejmij przedmiot'
         g=self.items.pop(j)
-        amount=resale(g)
+        amount=self.resale(g)
         self.equipped=[v-1 if v>j else v for v in self.equipped]
         self.gold+=amount;self.sold+=amount;self.save()
         return '+'+num(amount)+' złota'
     def new_land(self):
         self.land_seed=(self.land_seed+random.SystemRandom().randrange(1,1<<52))%(1<<52)
         self.cuts=[];self.mined=[];self.hay={};self.hay_side={};self.trees={};self.rift=None;self.dug=0;self.depth=1
-        self.old_pits=[];self.checkpoint=None
+        self.old_pits=[];self.checkpoint=None;self.haggled=0;self.rescued=False
     def die(self):
         self.checkpoint=None;lost=self.load
-        self.perks=random.sample(self.perks,3) if len(self.perks)>=3 else self.perks+random.sample([k for k in range(len(PERKS)) if k not in self.perks],3-len(self.perks));self.carryover=self.perks[:]
+        # Zostają trzy losowe premie. Każdy stopień premii specjalnej to osobny los.
+        owned=self.perks+[GIFT+i for i,n in enumerate(self.gifts) for _ in range(n)]
+        kept=random.sample(owned,3) if len(owned)>=3 else owned+random.sample([k for k in range(len(PERKS)) if k not in owned],3-len(owned))
+        self.perks=[k for k in kept if k<GIFT];self.gifts=[kept.count(GIFT+i) for i in range(len(GIFTS))]
+        self.carryover=kept;self.owed=0
         self.level=1;self.xp=0;self.bag=[0]*11;self.pending=[]
         self.runs+=1;self.new_land();self.restock();self.flasks=3;self.refresh();self.hp=self.maxhp
         self.save();return lost
+    @property
+    def goal(self):return goal(self.stage)
     def ascend(self):
-        if self.gold<GOAL or not self.boss:return False
-        self.checkpoint=None;self.gold-=GOAL;self.boss=False;self.stage+=1;self.new_land()
+        if self.gold<self.goal or not self.boss:return False
+        self.checkpoint=None;self.gold-=self.goal;self.boss=False;self.stage+=1;self.new_land()
         self.refresh();self.hp=self.maxhp;self.flasks=3;self.save();return True
     def treasure(self,boss):
-        income=round((13000 if boss else 1300)*self.income*(1+.11*self.depth))
+        income=round((KING if boss else CHEST)*self.income*(1+.03*self.depth))
         self.gold+=income;self.kills+=1
         if boss:self.boss=True;self.royals+=1
         ore=random.choices([6,7,8],[55,36,9] if boss else [78,20,2])[0]

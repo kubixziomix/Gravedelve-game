@@ -8,6 +8,7 @@ from dk_grass import Grass
 from dk_hay import Hay
 from dk_border import Border
 from dk_systems import Systems,PAGES
+from dk_boons import Boons
 from math import cos,sin
 import math, random, json, os, traceback
 from pathlib import Path
@@ -37,7 +38,7 @@ def key(n):
     k=u.Key();k.set_editor_property('key_name',n);return k
 def load_art():
     return {n:u.load_asset('/Game/Art/'+n) for n in ['Clod','StrikeChip','StrikeSoil','StrikeShard','StrikeDust','StrikeStraw']+['Lode'+str(i) for i in range(3,10)]+['Ice','Pale','CoalFire','Wisp','Flame','Timber','Wine','Gravel','BlackFir','SilverFir','WindBirch','CopperOak']}
-class Game(Systems,Controls,Footsteps,Sounds):
+class Game(Systems,Controls,Footsteps,Sounds,Boons):
     def __init__(self,w,art,testing=False):
         self.w=w;self.pc=G.get_player_controller(w,0);self.p=self.pc.get_controlled_pawn()
         self.testing=testing;self.art=art
@@ -76,7 +77,7 @@ class Game(Systems,Controls,Footsteps,Sounds):
         for k in sorted(self.objects):
             if k.startswith('flora') and k[5:].isdigit():
                 self.meta[k]=dict(kind='wood' if int(k[5:])<8 else 'grass',mesh='',zone=0)
-        self.drag=None;self.init_steps()
+        self.drag=None;self.init_steps();self.reset_boons();self.flash=0.
         self.veins=Minerals(self)
         capsule=self.p.get_component_by_class(u.CapsuleComponent)
         if capsule and capsule.get_scaled_capsule_radius()>32:capsule.set_capsule_radius(32,True)
@@ -178,7 +179,7 @@ class Game(Systems,Controls,Footsteps,Sounds):
     def travel(self,zone,x=0,y=0,yaw=0):
         self.reset_steps()
         self.sound('Portal',.3,.02)
-        self.zone=zone;self.focus='';self.progress=0;self.threat=None;self.immune=1.3
+        self.pulling.clear();self.zone=zone;self.focus='';self.progress=0;self.threat=None;self.immune=1.3
         self.stroke.clear();self.debris.clear()
         self.p.character_movement.stop_movement_immediately()
         loc(self.p,(x,y,(self.land.height(x,y) if zone==0 else FLOORS[zone])+114));self.pc.set_control_rotation(R(yaw=yaw))
@@ -231,13 +232,14 @@ class Game(Systems,Controls,Footsteps,Sounds):
         if 'MouseScrollDown' in keys:dy=1
         if 'MouseScrollUp' in keys:dy=-1
         if m=='pack':
-            if 'Tab' in keys or 'Q' in keys:self.tab=(self.tab+1)%3;self.sel=0;self.sound('Page',.24)
+            if 'Tab' in keys or 'Q' in keys:self.tab=(self.tab+1)%4;self.sel=0;self.sound('Page',.24)
             if self.tab==0 and s.items:
                 self.sel=(self.sel+6*dy+dx)%len(s.items)
                 if 'E' in keys:
                     if s.wear(self.sel):self.sound('Wear',.3)
                 elif 'V' in keys:self.sale()
             elif self.tab==1:self.sel=(self.sel+6*dy+dx)%11
+            elif self.tab==3:self.sel=(self.sel+6*dy+dx)%len(GIFTS)
         elif m=='depot':
             self.sel=(self.sel+dy+dx)%11
             for i,k in enumerate(['One','Two','Three','E','V']):
@@ -310,7 +312,8 @@ class Game(Systems,Controls,Footsteps,Sounds):
         valid=s.tool==need or (i==0 and s.tool==0)
         self.label=NAMES[i] if i else 'Siano   '+str(100-t['hits'])+'/100'
         self.hint='' if valid else ('F  ' if s.tools[need] else '')+TOOLS[need]
-        if s.load+WT[i]>s.cap:
+        if k in self.pulling:self.progress=0;self.cancel_windup();return
+        if s.load+WT[i]>s.limit:
             self.hint='Pełny plecak';self.progress=0;self.cancel_windup();return
         bare=i==0 and s.tool==0
         if bare and 'LeftMouseButton' in self.pressed:self.grab=k
@@ -328,33 +331,37 @@ class Game(Systems,Controls,Footsteps,Sounds):
         else:
             self.swing=0.
             before=self.stroke.t if (self.stroke.target,self.stroke.tool)==(k,need) else 0.
-            landed=self.stroke.advance(k,need,dt,s.duration(i)/(3 if i==1 else 1))
+            landed=self.stroke.advance(k,need,dt,s.duration(i)/(3 if i==1 else self.pace(i)))
             # Świst słychać tuż przed trafieniem, gdy narzędzie nabiera prędkości.
             if before<CONTACT[need]*.62<=self.stroke.t:self.sound('Swing',.13)
             if not landed:return
-        impact=self.point
+        impact=self.point;times=1
         if mineral:
             x,y,z=pos(self.objects[k])
-            pieces=self.veins.mine(k)
+            uid=mineral[0];pieces=self.veins.mine(k)
             if not pieces:return
+            self.vein(i,uid,(x,y,z))
+            if self.rush:self.rush_left=2.5
         elif t:
             x,y,z=t['p']
             if i==0:
-                t['hits']+=1;s.hay[k]=t['hits'];self.hay.harvest(k,t['hits'],impact or (x,y,z+70))
+                t['hits']+=1;times=self.reap(t);s.hay[k]=t['hits'];self.hay.harvest(k,t['hits'],impact or (x,y,z+70))
                 if t['hits']>=100:t['cool']=75;self.hide(k,True,True)
             else:
                 t['hits']+=1
                 self.debris.impact(i,impact or (x,y,z+96))
                 self.sound('Chop',.38)
                 if t['hits']<3:return
-                t['cool']=s.trees[k]=max(1.3,42/(1+.055*s.level))
-                self.debris.fell(k)
+                t['cool']=s.trees[k]=self.regrowth()
+                self.debris.fell(k);self.topple(k)
         else:
             x,y,z=self.point
+            self.blast=bool(s.gifts[BLAST]) and self.digs%5==4
             if not self.soil.cut(self.point):return
+            times=self.dug(i,self.point);self.blast=False
             self.stroke.loaded=i==2
             s.depth=max(1,int((self.land.height(x,y)-z)/185)+1);s.high=max(s.high,s.depth)
-        got,msg=(pieces,NAMES[i]) if mineral else s.harvest(i)
+        got,msg=(pieces,NAMES[i]) if mineral else s.harvest(i,times)
         self.popup(i,got,s.last_gain)
         if "•" in msg:self.say(msg,3.8)
         if i!=1:
@@ -370,7 +377,7 @@ class Game(Systems,Controls,Footsteps,Sounds):
     def combat(self,p,yaw,dt):
         s=self.s;self.threat=None;nearest=99999
         if 'RightMouseButton' in self.pressed and self.dodge<=0:
-            self.dodge=.91;self.immune=.39;self.sound('Dodge',.26)
+            self.dodge=.91;self.immune=.39;self.dodged=.45;self.sound('Dodge',.26)
             angle=yaw+(90 if 'D' in self.held else -90 if 'A' in self.held else 180)
             t=math.radians(angle)
             self.p.launch_character(V(680*cos(t),680*sin(t),132),True,True)
@@ -393,14 +400,8 @@ class Game(Systems,Controls,Footsteps,Sounds):
             if attack and d<(310 if boss else 271) and (d<91 or abs(wrap(bearing(p,q)-yaw))<57):
                 dmg=s.attack
                 if random.random()<s.crit:dmg=int(dmg*1.75*s.factor(19))
-                e['hp']-=dmg;self.sound('Flesh',.36);self.debris.impact(10,(q[0],q[1],q[2]+143))
-                if e['hp']<=0:
-                    self.sound('Perish',.4,.1)
-                    e['dead']=True;self.hide('mob'+str(i));self.hide('signal'+str(i))
-                    k='loot'+str(i);self.hide(k,False);loc(self.objects[k],q)
-                    if boss:s.boss=True;s.save()
-                    self.say(('Król Cierni upadł' if boss else 'Pokutnik pokonany')+'    /    E przy skrzyni z łupem',3)
-                    self.threat=None;continue
+                self.sound('Flesh',.36);self.debris.impact(10,(q[0],q[1],q[2]+143))
+                if self.wound(e,dmg):continue
             e['cd']-=dt
             cue='signal'+str(i)
             if e['wind']>0:
@@ -408,10 +409,15 @@ class Game(Systems,Controls,Footsteps,Sounds):
                 loc(self.objects[cue],(q[0],q[1],q[2]+(436 if boss else 239)+27*math.sin(11*self.clock)))
                 if e['wind']<=0:
                     self.hide(cue);e['cd']=[1.49,1.66,1.78,1.17][i]
-                    if d<reach and self.immune<=0:
+                    if d<reach and self.immune>0:
+                        self.spikes(p)
+                        if e['dead']:continue
+                    elif d<reach:
                         loss=max(3,round([16,18,21,29][i]*s.danger**.70*(1-s.guard)))
                         s.hp-=loss;self.hurt=.68;self.immune=.23;self.sound('Hurt',.48)
-                        if s.hp<=0:
+                        if s.hp<=0 and s.rescue():
+                            self.immune=2.2;self.sound('Boost',.4,0.);self.say('Druga szansa   •   wstajesz, ale plecak przepadł',3.4)
+                        elif s.hp<=0:
                             s.die();self.soil.restore();self.worldlevel();self.shaft();self.crypt()
                             self.open('dead');return
                         s.save()
@@ -431,7 +437,7 @@ class Game(Systems,Controls,Footsteps,Sounds):
     def tick(self,dt):
         dt=max(.001,min(dt,.081))
         self.clock+=dt;self.note-=dt;self.hurt=max(0,self.hurt-dt)
-        self.cd-=dt;self.dodge-=dt;self.immune-=dt;self.drawtime-=dt
+        self.flash=max(0.,self.flash-dt);self.cd-=dt;self.dodge-=dt;self.immune-=dt;self.drawtime-=dt
         self.events();self.ambience(dt);self.grass.step()
         s=self.s;keys=self.pressed
         if self.menu:
@@ -480,7 +486,8 @@ class Game(Systems,Controls,Footsteps,Sounds):
                     self.hide(k,False,True)
                     t['hits']=0
                     if t['k']==0:self.s.hay[k]=0;self.s.hay_side.pop(k,None);self.size_hay(k,t);self.s.save()
-        self.debris.step(dt);self.hay.step(dt)
+        self.debris.step(dt);self.hay.step(dt);self.boons(dt,p)
+        if self.menu:return
         self.stroke.recover(dt)
         self.walk_sound(p,dt);self.body_sounds(dt)
 

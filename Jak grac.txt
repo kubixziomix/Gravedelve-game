@@ -83,6 +83,37 @@ Przy pełnym plecaku ruda zostaje w wykopie. Wróć po nią po rozładunku.
 W kuźni Q przełącza między tworzeniem a wzmacnianiem. Strzałkami w lewo
 i w prawo wybierasz rzadkość nowego sprzętu. Kuźnia korzysta z obu zapasów.
 
+PREMIE SPECJALNE
+Co trzeci poziom zamiast zwykłych procentów wybierasz jedną z trzech premii
+specjalnych. Każda ma trzy stopnie. Zebrane premie zobaczysz w plecaku,
+w zakładce Premie. Liczby poniżej dotyczą kolejnych stopni.
+Wybuchowy cios: Co piąte kopnięcie wysadza duży dół i daje 2 / 3 / 4 razy
+   więcej urobku.
+Żyła: Wykopana ruda w 30 / 40 / 50% przypadków odsłania obok drugą taką
+   samą.
+Magnes: Odsłonięte rudy z 4 / 6 / 9 m same wpadają do plecaka.
+Świder: Patrząc pod nogi, kopiesz 60 / 100 / 140% głębiej, ale węziej.
+Serce skały: Kamień w 3 / 4 / 5% przypadków kryje losową rudę.
+Domino: Ścięte drzewo przewraca sąsiednie. Ile: 1 / 2 / 3.
+Żniwiarz: Co dziesiąty zbiór siana zabiera 8 / 12 / 16 porcji naraz.
+Igła w stogu: Połowa siana, ale sprzęt trafia się w nim raz na 120 / 90 / 60
+   zbiorów.
+Alchemik: Przy sprzedaży 4 / 6 / 8% węgla zmienia się w złoto.
+Kurier: Pełny plecak sprzedaje się sam, raz na 6 / 5 / 4 min.
+Targowanie: Możesz wymienić całą ofertę kupca. Ile razy na poziom: 1 / 2 /
+   3.
+Chciwość: Im pełniejszy plecak, tym drożej sprzedajesz. Do +12 / 20 / 28%.
+Ostatni grosz: Sprzedaż w 6 / 9 / 12% przypadków płaci potrójnie.
+Zew głębin: Co 10 m w dół kopiesz szybciej i zbierasz więcej o 3 / 4 / 5%.
+Rozpęd: Kopanie bez przerwy przyspiesza aż o 30 / 45 / 60%. Pauza to kasuje.
+Przeciążenie: Niesiesz do 30 / 45 / 60% ponad limit, ale coraz wolniej
+   chodzisz.
+Kolce: Unik przed ciosem rani wrogów obok. Siła: 150 / 225 / 300% Twojego
+   ciosu.
+Krwawy łup: Zabity wróg daje złoto i leczy 12 / 18 / 25% życia.
+Druga szansa: Raz na podejście wstajesz po śmierci z 50 / 70 / 90% życia,
+   bez plecaka.
+
 ŚWIAT
 Po śmierci albo po przejściu przez bramę powstaje nowy teren. Zmieniają się
 zbocza i doliny, rozmieszczenie drzew, łąk i stogów poza obozem. Stare szyby,
@@ -114,7 +145,7 @@ Węgiel       1,05–6,2 m          Miedź        3,2–11,2 m
 Srebro       7,75–17,6 m         Złoto        14,6–27,2 m
 Diament      23,9–40,7 m         Szmaragd     36,2–57,3 m
 Szafir       56,1–88,7 m
-Za szafir dostajesz bazowo 250 000 złota. Poziom i ekwipunek
+Za szafir dostajesz bazowo 120 000 złota. Poziom i ekwipunek
 wpływają na ceny. Mythic może wypaść z kamienia albo ze skrzyni króla
 z szansą 1 na 100 000 dla każdego z tych źródeł.
 
@@ -122,8 +153,10 @@ Gdy odkryjesz kryptę, puść LPM i użyj E przy wejściu. Zabierz miecz.
 Pokonaj trzech strażników, potem Króla Cierni. Zbliż się do skrzyń
 i naciśnij E. Śmierć odbiera surowce z plecaka i poziom. Zachowujesz złoto,
 sprzęt, skarbiec i trzy losowe błogosławieństwa. Brakujące uzupełnia losowanie.
-Król Cierni i 1 000 000 złota otwierają przejście do następnego etapu.
-Przejście zużywa milion złota i odtwarza teren.
+Król Cierni i złoto otwierają przejście do następnego etapu. Kolejne etapy
+kosztują 1, 5, 15, 45 i 120 milionów, a dalsze jeszcze więcej. Przejście
+zużywa to złoto i odtwarza teren. Z każdym etapem rosną zarobki, ceny
+u kupca i siła wrogów. Twój sprzęt nie wzmacnia wrogów.
 
 ZAPIS
 Gra zapisuje postępy co około 5 sekund, po ważnych akcjach i po otwarciu menu.
