@@ -4,15 +4,22 @@ Mroczna gra z widokiem z pierwszej osoby: kopiesz, zbierasz surowce, handlujesz 
 
 ## Jak zagrać
 
-1. Zainstaluj **Unreal Engine 5.9**. Jest darmowy: w [Epic Games Launcher](https://store.epicgames.com/download) wejdź w Unreal Engine, potem Library, i dodaj wersję 5.9. Gra działa tylko z tym programem i tylko na Windowsie.
-2. [Pobierz najnowszą wersję gry (ZIP)](https://github.com/kubixziomix/Dziesiecina---gra/archive/refs/heads/main.zip).
-3. Rozpakuj cały ZIP do zwykłego folderu, najlepiej o krótkiej ścieżce, np. `C:\Gry`.
-4. Kliknij dwa razy `Graj.cmd`. Pierwszy start może potrwać kilka minut, bo Unreal przygotowuje grafikę. Następne są szybsze.
+1. [Pobierz najnowszą wersję gry (Gravedelve.zip, ok. 280 MB)](https://github.com/kubixziomix/Gravedelve-game/releases/latest/download/Gravedelve.zip).
+2. Rozpakuj cały ZIP do zwykłego folderu, np. `C:\Gry`.
+3. Wejdź do folderu `Gravedelve` i kliknij dwa razy `Gravedelve.exe`.
 
-Gdy Windows zablokuje `Graj.cmd`, otwórz `Gravedelve.uproject` i naciśnij Play.
+Nie trzeba instalować Unreal Engine ani innych programów. Gra działa na 64-bitowym Windowsie i wymaga karty graficznej z DirectX 12. Była sprawdzana tylko na jednym komputerze z kartą RTX 5070 Ti.
 
-Sterowanie i zasady opisuje plik `Jak grac.txt`.
+Gra nie ma podpisu cyfrowego, więc Windows może pokazać ostrzeżenie albo ją zablokować.
+
+Sterowanie i zasady opisuje plik `Jak grac.txt` w folderze z grą.
 
 ## Nowa wersja bez utraty postaci
 
-Pobierz nowy ZIP i rozpakuj go do nowego folderu. Potem skopiuj do niego folder `Saved\SaveGames` ze starej wersji.
+Pobierz nowy ZIP i rozpakuj go do nowego folderu. Postacie zostaną, bo zapisy leżą osobno, w `%LOCALAPPDATA%\Gravedelve\Saved\SaveGames`.
+
+## Starsza wersja
+
+Pliki w tym repozytorium to starsza wersja gry, która działa tylko z Unreal Engine 5.9. Żeby zagrać, pobierz ZIP z linku powyżej.
+
+Gravedelve uses Unreal® Engine. Unreal® is a trademark or registered trademark of Epic Games, Inc. in the United States of America and elsewhere.
