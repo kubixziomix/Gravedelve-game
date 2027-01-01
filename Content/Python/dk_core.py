@@ -1,4 +1,4 @@
-"""Wrzosowisko • reguły dziedziczenia, ekwipunku i wydobycia."""
+"""Gravedelve • reguły dziedziczenia, ekwipunku i wydobycia."""
 import random, math, json, os
 from pathlib import Path
 NAMES=['Siano','Drewno','Ziemia','Węgiel','Miedź','Srebro','Złoto','Diament','Szmaragd','Szafir','Kamień']

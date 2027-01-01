@@ -11,7 +11,7 @@ attempt=0
 flags=u.SystemLibrary.get_command_line().split()
 auto='-DKPlay' in flags
 testing='-DKTest' in flags
-file=ROOT/'Saved'/'Dziesiecina.txt'
+file=ROOT/'Saved'/'Gravedelve.txt'
 def report(txt):
     u.log('DK_MSG '+txt)
     with file.open('a',encoding='utf-8') as fp:print(txt,file=fp)

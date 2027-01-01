@@ -1,4 +1,4 @@
-# Dziesięcina II: Wrzosowisko
+# Gravedelve
 
 Mroczna gra z widokiem z pierwszej osoby: kopiesz, zbierasz surowce, handlujesz i schodzisz do krypty.
 
@@ -9,7 +9,7 @@ Mroczna gra z widokiem z pierwszej osoby: kopiesz, zbierasz surowce, handlujesz 
 3. Rozpakuj cały ZIP do zwykłego folderu, najlepiej o krótkiej ścieżce, np. `C:\Gry`.
 4. Kliknij dwa razy `Graj.cmd`. Pierwszy start może potrwać kilka minut, bo Unreal przygotowuje grafikę. Następne są szybsze.
 
-Gdy Windows zablokuje `Graj.cmd`, otwórz `DziesiecinaII.uproject` i naciśnij Play.
+Gdy Windows zablokuje `Graj.cmd`, otwórz `Gravedelve.uproject` i naciśnij Play.
 
 Sterowanie i zasady opisuje plik `Jak grac.txt`.
 

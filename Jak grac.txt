@@ -1,4 +1,4 @@
-﻿DZIESIĘCINA II   •   WRZOSOWISKO
+﻿GRAVEDELVE
 Unreal Engine 5.9   /   Pierwsza osoba
 
 START
@@ -14,7 +14,7 @@ Achievements pokazuje 10 osiągnięć.
 To wersja gry uruchamiana przez Unreal Editor w trybie Play.
 Skrót wczytuje profil Extra High z dokładniejszymi cieniami i wygładzaniem.
 Gra używa cieniowania otoczenia, odbić ekranowych, poświaty i głębi ostrości.
-Gdy chcesz pracować w edytorze, otwórz DziesiecinaII.uproject.
+Gdy chcesz pracować w edytorze, otwórz Gravedelve.uproject.
 
 PIERWSZE ZŁOTO
 1. Podejdź do stogu i klikaj lewym przyciskiem myszy. Zacznij od 22 porcji.
@@ -133,4 +133,3 @@ Pozostałe mają pliki z numerem w tej samej lokalizacji.
 Play wznawia ostatnią wybraną postać.
 Pliki .teren obok zapisów przyspieszają wczytywanie wykopów. Powstają,
 gdy otworzysz menu lub plecak. Po usunięciu gra utworzy je ponownie.
-Poprzednia Dziesięcina ma własny zapis w swoim folderze.

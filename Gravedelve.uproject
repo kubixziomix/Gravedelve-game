@@ -2,7 +2,7 @@
   "FileVersion": 3,
   "EngineAssociation": "5.9",
   "Category": "Games",
-  "Description": "Dziesiecina",
+  "Description": "Gravedelve",
   "Plugins": [{"Name":"ProceduralMeshComponent","Enabled":true},{"Name":"GeometryScripting","Enabled":true},
     {
       "Name": "ModelingToolsEditorMode",

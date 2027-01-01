@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title Dziesiecina II
+title Gravedelve
 set "UE="
 for /f "tokens=2,*" %%A in ('reg query "HKLM\SOFTWARE\EpicGames\Unreal Engine\5.9" /v InstalledDirectory 2^>nul ^| find "REG_SZ"') do call :szukaj "%%B"
 for /f "tokens=2,*" %%A in ('reg query "HKCU\Software\Epic Games\Unreal Engine\Builds" /v 5.9 2^>nul ^| find "REG_SZ"') do call :szukaj "%%B"
@@ -13,13 +13,13 @@ if not defined UE (
     echo Jest darmowy: zainstaluj Epic Games Launcher, wejdz w Unreal Engine,
     echo potem Library i dodaj wersje 5.9.
     echo.
-    echo Masz juz wersje 5.9? Otworz plik DziesiecinaII.uproject i nacisnij Play.
+    echo Masz juz wersje 5.9? Otworz plik Gravedelve.uproject i nacisnij Play.
     echo.
     pause
     exit /b 1
 )
 echo Uruchamiam gre. Pierwszy start moze potrwac kilka minut.
-start "" "%UE%" "%~dp0DziesiecinaII.uproject" -immersive -NoScreenMessages -DKPlay -DKExtraHigh
+start "" "%UE%" "%~dp0Gravedelve.uproject" -immersive -NoScreenMessages -DKPlay -DKExtraHigh
 exit /b 0
 :szukaj
 if defined UE exit /b 0
