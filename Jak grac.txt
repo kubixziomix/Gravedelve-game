@@ -1,0 +1,136 @@
+﻿DZIESIĘCINA II   •   WRZOSOWISKO
+Unreal Engine 5.9   /   Pierwsza osoba
+
+START
+Kliknij dwa razy Graj.cmd. W menu wybierz Play, aby wrócić do postaci.
+Możesz używać myszy lub klawiszy W, S i Enter. P wraca do menu podczas gry.
+New Game zaczyna nową przygodę od poziomu 1 na nowej mapie.
+Każda postać ma oddzielny zapis. Poprzednie postacie pozostają w Saves.
+Save zapisuje obecną grę. W Saves kliknij wybraną postać, potem Wczytaj.
+Kółko myszy lub strzałki w lewo i prawo przełączają strony listy.
+W Settings ustawisz głośność, pole widzenia, sprint i kompas. W pozycji
+Kroki możesz ściszyć lub wyłączyć odgłosy chodzenia i biegu.
+Achievements pokazuje 10 osiągnięć.
+To wersja gry uruchamiana przez Unreal Editor w trybie Play.
+Skrót wczytuje profil Extra High z dokładniejszymi cieniami i wygładzaniem.
+Gra używa cieniowania otoczenia, odbić ekranowych, poświaty i głębi ostrości.
+Gdy chcesz pracować w edytorze, otwórz DziesiecinaII.uproject.
+
+PIERWSZE ZŁOTO
+1. Podejdź do stogu i klikaj lewym przyciskiem myszy. Zacznij od 22 porcji.
+   Jedno kliknięcie zbiera jedną porcję. Poczekaj na zakończenie ruchu ręki.
+   Grabie pozwalają zbierać bez przerwy po przytrzymaniu przycisku.
+   Po awansie wybierz jedno z trzech błogosławieństw.
+2. G przenosi Cię do maszyny z bursztynowymi kryształami. Naciśnij E,
+   potem 1, żeby sprzedać surowce. Zamknij okno klawiszem X.
+3. Podejdź do kramu z pasiastym dachem i naciśnij E. Kliknij przedmiot
+   i kliknij Kup albo naciśnij E. Cena początkowa łopaty to 60 złota.
+   Cena i siła zależą od poziomu sprzętu. Na poziomie 1 kupisz tylko Common.
+   Od 15. poziomu możesz trafić na Unique albo Legendary.
+   Pierwszy egzemplarz zajmie wolne miejsce w wyposażeniu.
+   Kupiec ma osiem ofert na poziom postaci. Po zakupie miejsce zostaje puste.
+   Każdy awans i początek nowego podejścia przynoszą osiem nowych ofert.
+   Wczytanie zapisu, sprzedaż i wizyta w kuźni zachowują stan sklepu.
+4. Wybierz 2, popatrz w ziemię i przytrzymaj lewy przycisk myszy.
+   Gdy dotrzesz do kamienia, użyj kilofa, klawisz 3. Lina pod R wyciągnie Cię
+   na brzeg szybu. Ponowne R przerywa wspinaczkę. Patrząc pionowo w dół,
+   kopiesz pod nogami. Każde uderzenie tworzy jeden z ośmiu profili.
+   Podstawowa łopata wybiera średnio 8 cm ziemi. Płytsze ślady są szersze.
+   Przytrzymaj LPM do trafienia. Możesz puścić przycisk podczas wyrzutu ziemi.
+   Pod samymi budowlami obozu i przy granicy mapy teren jest chroniony.
+5. Wybierz siekierę klawiszem 4 i przytrzymaj LPM na pniu. Każdy cios
+   odłupuje drzazgi. Trzeci powala drzewo i daje drewno oraz doświadczenie.
+
+STEROWANIE
+W A S D       ruch                                 Spacja     skok
+Shift         sprint                               R          lina
+P             menu główne                          Ctrl       pokaż kursor nad paskiem XP
+Mysz          rozglądanie się                       E          użyj lub zatwierdź
+Rolka myszy   przełączaj w obie strony między dłonią i założonymi narzędziami
+1             pusta dłoń                            2          łopata
+3             kilof                                 4          siekiera
+5             grabie                                6          miecz
+F             dopasuj posiadane narzędzie           G          powrót do maszyny na powierzchni
+LPM           klikaj, by zbierać ręką. Przytrzymaj, gdy używasz narzędzia lub miecza.
+PPM           unik w krypcie                        H          mikstura
+I             ekwipunek                             Q lub Tab  kolejna zakładka
+M             sterowanie
+X             zamykanie okien                       Esc        zatrzymanie gry w edytorze
+
+EKWIPUNEK I HANDEL
+Każda kategoria ma trzy odmiany na każdym z ośmiu poziomów rzadkości.
+Dwa egzemplarze tej samej odmiany mogą mieć różne cechy i wartości.
+Kupiec pokazuje zakres obok wyniku. W plecaku i kuźni najedź na cechę,
+aby zobaczyć zakres. Common ma jedną premię i dwie kary, Uncommon
+jedną premię i jedną karę. Lepsze przedmioty dają więcej premii.
+Kliknij przedmiot w plecaku, żeby wyświetlić jego statystyki. Przesunięcie
+kursora nad inny przedmiot nie zmienia wyboru. Kliknij Załóż lub Zdejmij.
+Możesz też przytrzymać lewy przycisk myszy i przeciągnąć sprzęt na podświetlone
+miejsce obok postaci. Narzędzia i miecz mają miejsca pod postacią.
+Każdy pierścień pasuje na obie dłonie. Przeciągnij jeden pierścień na drugi,
+aby zamienić je miejscami. Przeciągnij sprzęt z postaci do plecaka, aby go zdjąć.
+
+Aby sprzedać sprzęt, wybierz przedmiot w plecaku lub w zakładce Sprzedaj u kupca.
+Zdejmij go, jeśli jest założony. Kliknij Sprzedaj przy cenie.
+Możesz też użyć strzałek, E do zakładania i zdejmowania oraz V do sprzedaży.
+Mały romb oznacza przedmiot założony. Do limitu wagi wliczają się
+surowce i luźny sprzęt. W zakładce Surowce zobaczysz też zawartość skarbca.
+
+W depozycie 1 sprzedaje zawartość plecaka z surowcami, 2 przenosi ją
+do skarbca, a 3 sprzedaje surowce ze skarbca. E i V sprzedają wybrany
+rodzaj surowca odpowiednio z plecaka albo skarbca. Sprzęt pozostaje przy Tobie.
+Przy pełnym plecaku ruda zostaje w wykopie. Wróć po nią po rozładunku.
+W kuźni Q przełącza między tworzeniem a wzmacnianiem. Strzałkami w lewo
+i w prawo wybierasz rzadkość nowego sprzętu. Kuźnia korzysta z obu zapasów.
+
+ŚWIAT
+Po śmierci albo po przejściu przez bramę powstaje nowy teren. Zmieniają się
+zbocza i doliny, rozmieszczenie drzew, łąk i stogów poza obozem. Stare szyby,
+odkryte wejście do krypty i stan stogów dotyczą tylko jednego podejścia.
+Obóz, pierwszy stóg, wieże i brama pozostają punktami orientacyjnymi.
+Ponowne uruchomienie gry wczytuje to samo podejście wraz z wykopami.
+Wydeptana droga prowadzi z obozu do bramy.
+
+Doba trwa 12 minut gry. Czas zatrzymuje się w menu i w oknach ekwipunku.
+Co 5 minut dostajesz na 30 sekund premię do wydobycia, sprzedaży lub ruchu.
+Długie zaćmienie wzmacnia ją i wydłuża. Zegar w prawym dolnym rogu
+odlicza do następnej premii. Złoty pasek u dołu pokazuje postęp poziomu.
+Przytrzymaj Ctrl lub otwórz plecak i najedź na pasek, by zobaczyć liczby.
+
+Stóg wystarcza na 100 udanych zbiorów i odrasta po 75 sekundach rozgrywki.
+Siano waży 0,03 kg za sztukę, ziemia 0,04 kg, diament 0,45 kg, a szafir 1,1 kg.
+Za udany zbiór siana dostajesz 3 XP ręką lub 5 XP grabiami.
+Kopanie ziemi daje 7 XP, kruszenie kamienia 10 XP, a wyrąb drzew 14 XP.
+Do pierwszego awansu potrzebujesz 110 XP. Każdy kolejny wymaga więcej.
+Odgłos kroków zależy od podłoża, a ich tempo od prędkości ruchu.
+
+ZŁOŻA
+W celowniku pojawia się biały obrys odsłoniętej rudy, stogu lub drzewa.
+Wyceluj w bryłę, naciśnij 3 albo F i przytrzymaj LPM. Gdy zabraknie miejsca,
+zwolnij plecak i wróć po minerał. Szczęście zwiększa szansę na drugą sztukę
+tego samego surowca i na sprzęt w sianie lub kamieniu.
+Złoża występują na określonych głębokościach pod lokalną powierzchnią.
+Węgiel       1,05–6,2 m          Miedź        3,2–11,2 m
+Srebro       7,75–17,6 m         Złoto        14,6–27,2 m
+Diament      23,9–40,7 m         Szmaragd     36,2–57,3 m
+Szafir       56,1–88,7 m
+Za szafir dostajesz bazowo 250 000 złota. Poziom i ekwipunek
+wpływają na ceny. Mythic może wypaść z kamienia albo ze skrzyni króla
+z szansą 1 na 100 000 dla każdego z tych źródeł.
+
+Gdy odkryjesz kryptę, puść LPM i użyj E przy wejściu. Zabierz miecz.
+Pokonaj trzech strażników, potem Króla Cierni. Zbliż się do skrzyń
+i naciśnij E. Śmierć odbiera surowce z plecaka i poziom. Zachowujesz złoto,
+sprzęt, skarbiec i trzy losowe błogosławieństwa. Brakujące uzupełnia losowanie.
+Król Cierni i 1 000 000 złota otwierają przejście do następnego etapu.
+Przejście zużywa milion złota i odtwarza teren.
+
+ZAPIS
+Gra zapisuje postępy co około 5 sekund, po ważnych akcjach i po otwarciu menu.
+W krypcie zapis zachowuje ostatnią pozycję z powierzchni lub wykopu.
+Pierwsza postać korzysta z Saved\SaveGames\Pielgrzym.json.
+Pozostałe mają pliki z numerem w tej samej lokalizacji.
+Play wznawia ostatnią wybraną postać.
+Pliki .teren obok zapisów przyspieszają wczytywanie wykopów. Powstają,
+gdy otworzysz menu lub plecak. Po usunięciu gra utworzy je ponownie.
+Poprzednia Dziesięcina ma własny zapis w swoim folderze.
