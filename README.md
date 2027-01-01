@@ -4,15 +4,22 @@ Mroczna gra z widokiem z pierwszej osoby: kopiesz, zbierasz surowce, handlujesz 
 
 ## Jak zagrać
 
-1. [Pobierz najnowszą wersję gry (Gravedelve.zip, ok. 280 MB)](https://github.com/kubixziomix/Gravedelve-game/releases/latest/download/Gravedelve.zip).
+1. [Pobierz najnowszą wersję gry (Gravedelve.zip, ok. 470 MB)](https://github.com/kubixziomix/Gravedelve-game/releases/latest/download/Gravedelve.zip).
 2. Rozpakuj cały ZIP do zwykłego folderu, np. `C:\Gry`.
 3. Wejdź do folderu `Gravedelve` i kliknij dwa razy `Gravedelve.exe`.
 
 Nie trzeba instalować Unreal Engine ani innych programów. Gra działa na 64-bitowym Windowsie i wymaga karty graficznej z DirectX 12. Była sprawdzana tylko na jednym komputerze z kartą RTX 5070 Ti.
 
-Gra nie ma podpisu cyfrowego, więc Windows może pokazać ostrzeżenie albo ją zablokować.
-
 Sterowanie i zasady opisuje plik `Jak grac.txt` w folderze z grą.
+
+## Gdy Windows zatrzyma grę
+
+Gra nie ma płatnego podpisu cyfrowego i mało osób ją pobrało, więc Windows jej nie zna i może pokazać niebieskie okno „System Windows ochronił ten komputer”. To okno oznacza nieznany plik, a nie wykrytego wirusa.
+
+1. Upewnij się, że ZIP pochodzi z tej strony.
+2. Jeśli ufasz tej grze, kliknij „Więcej informacji”, a potem „Uruchom mimo to”.
+
+Jeśli okno nie ma przycisku „Uruchom mimo to”, grę mogła zatrzymać funkcja Inteligentna kontrola aplikacji. Nie wyłączaj dla gry zabezpieczeń Windows. Jeśli antywirus podaje nazwę zagrożenia, nie uruchamiaj pliku i zgłoś to autorowi.
 
 ## Nowa wersja bez utraty postaci
 
